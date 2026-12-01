@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube Info Fetcher &amp; PinFrame Padder</title>
+  <title>YouTube Info Fetcher, PinFrame Padder &amp; Thumbnails</title>
 
   <!-- Tailwind CSS via CDN (Disable Preflight so Tab 1 custom styles remain unaffected) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -699,6 +699,243 @@
     #tab2Container p {
       margin: 0;
     }
+    /* =========================================================
+       TAB 3 STYLES: Thumbnail Extractor (Scoped to #tab3Container)
+       ========================================================= */
+    #tab3Container {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --ok: #15803d;
+      --warn: #b45309;
+      background: var(--bg);
+      line-height: 1.5;
+      padding: 2rem 1rem 4rem;
+      min-height: calc(100vh - 58px);
+    }
+
+    #tab3Container button,
+    #tab3Container input {
+      font-family: inherit;
+    }
+
+    #tab3Container h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    #tab3Container .subtitle {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    #tab3Container .input-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    #tab3Container input[type="text"] {
+      flex: 1 1 340px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    #tab3Container input[type="text"]:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    #tab3Container button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    #tab3Container button:hover {
+      background: var(--accent-hover);
+    }
+
+    #tab3Container button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    #tab3Container button.secondary:hover {
+      background: #e2e8f0;
+    }
+
+    #tab3Container .status {
+      margin-top: 0.85rem;
+      min-height: 1.4rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    #tab3Container .status .err {
+      color: #dc2626;
+    }
+
+    #tab3Container .yt3-grid {
+      margin-top: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      gap: 1.25rem;
+    }
+
+    #tab3Container .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    #tab3Container .thumb-wrap {
+      position: relative;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #tab3Container .thumb-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    #tab3Container .thumb-wrap.unavailable img {
+      display: none;
+    }
+
+    #tab3Container .fallback-msg {
+      display: none;
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    #tab3Container .thumb-wrap.unavailable .fallback-msg {
+      display: block;
+    }
+
+    #tab3Container .card-body {
+      padding: 0.9rem 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+
+    #tab3Container .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    #tab3Container .label {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    #tab3Container .res {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #tab3Container .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: var(--ok);
+      border: 1px solid #86efac;
+    }
+
+    #tab3Container .badge.missing {
+      background: #fef3c7;
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+    }
+
+    #tab3Container .actions {
+      margin-top: auto;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    #tab3Container .actions a {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    #tab3Container .actions a:hover {
+      background: #e2e8f0;
+    }
+
+    #tab3Container .url-preview {
+      font-size: 0.75rem;
+      color: var(--muted);
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .main-tab-btn.active-thumb {
+      background-color: #ffffff;
+      color: #e11d48;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Keep three tabs on one row on narrow screens */
+    @media (max-width: 640px) {
+      .app-top-nav-inner { padding: 0 8px; }
+      .main-tab-btn { padding: 8px; font-size: 12px; gap: 5px; white-space: nowrap; }
+      .main-tab-btn svg { display: none; }
+    }
   </style>
 </head>
 <body class="selection:bg-pinterest/15 selection:text-pinterest">
@@ -736,6 +973,23 @@
             <path d="M4 7h16M4 17h16" />
           </svg>
           <span>PinFrame Padder</span>
+        </button>
+
+        <button
+          id="tabBtn3"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab3Container"
+          class="main-tab-btn"
+          onclick="switchMainTab('tab3')"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="8.5" cy="9.5" r="1.5" />
+            <path d="M21 16l-5-5L5 20" />
+          </svg>
+          <span>Thumbnails</span>
         </button>
       </div>
     </div>
@@ -921,7 +1175,7 @@
     </div>
 
     <!-- Floating Reset Button (Scoped inside Tab 1 so it automatically hides when Tab 2 is open) -->
-    <button id="tab1ResetBtn" class="reset-floating-btn" onclick="resetForm()" title="Reset All Form Data">
+    <button id="tab1ResetBtn" class="reset-floating-btn" onclick="resetForm()" title="Reset All Form Data (All Tabs)">
       <svg viewBox="0 0 24 24">
         <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
       </svg>
@@ -1002,6 +1256,30 @@
 
         <!-- Left / Top: Live Canvas & Dropzone Area (7 cols on lg) -->
         <section class="lg:col-span-7 flex flex-col gap-4">
+          <!-- Image URL Input -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3 sm:p-4">
+            <label for="pfUrlInput" class="block text-sm font-semibold text-slate-900 mb-2">Paste Image or Image URL</label>
+            <div class="flex gap-2">
+              <input
+                id="pfUrlInput"
+                type="url"
+                inputmode="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Paste a copied image or image address"
+                class="flex-1 min-w-0 px-3.5 py-2.5 text-sm text-slate-900 bg-white border border-solid border-slate-300 rounded-xl outline-none focus:border-pinterest"
+              />
+              <button
+                id="pfUrlLoadBtn"
+                type="button"
+                class="shrink-0 px-4 py-2.5 rounded-xl border-0 bg-pinterest text-white text-sm font-semibold hover:bg-pinterest-hover disabled:bg-slate-300 disabled:cursor-wait transition cursor-pointer"
+              >
+                Load
+              </button>
+            </div>
+            <p id="pfUrlStatus" class="hidden text-xs mt-2 leading-relaxed" role="status"></p>
+          </div>
+
           <!-- Workspace Card with Subtle Checkered Backdrop -->
           <div
             id="pfDropZone"
@@ -1215,7 +1493,7 @@
             </div>
           </div>
 
-          <!-- Primary Download CTA & Reset Option -->
+          <!-- Primary Download CTA -->
           <div class="pt-1 flex flex-col gap-2.5">
             <button
               id="pfMainDownloadBtn"
@@ -1228,22 +1506,35 @@
               </svg>
               <span id="pfDownloadBtnText">Upload an Image First</span>
             </button>
-
-            <button
-              id="pfPanelResetBtn"
-              type="button"
-              class="w-full py-2.5 px-4 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              <span>Reset All Settings &amp; Image</span>
-            </button>
           </div>
 
         </aside>
       </div>
     </main>
+  </div>
+
+  <!-- =====================================================================
+       TAB 3 VIEW: YouTube Thumbnail Extractor
+       ===================================================================== -->
+  <div id="tab3Container" role="tabpanel" aria-labelledby="tabBtn3" class="hidden">
+  <div class="yt3-wrap">
+    <h1>YouTube Thumbnail Extractor</h1>
+    <p class="subtitle">Paste any YouTube URL or video ID to inspect and grab thumbnails with baked-in black padding trimmed.</p>
+
+    <form id="yt3-form" class="input-card">
+      <input
+        id="yt3-input"
+        type="text"
+        placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/... or video ID"
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Extract Thumbnails</button>
+    </form>
+
+    <div id="yt3-status" class="status"></div>
+    <div id="yt3-results" class="yt3-grid"></div>
+  </div>
   </div>
 
   <!-- Shared Toast Notification -->
@@ -1297,30 +1588,28 @@
     }
 
     function switchMainTab(tabId) {
-      const tab1 = document.getElementById('tab1Container');
-      const tab2 = document.getElementById('tab2Container');
-      const btn1 = document.getElementById('tabBtn1');
-      const btn2 = document.getElementById('tabBtn2');
+      const tabs = {
+        tab1: { panel: 'tab1Container', btn: 'tabBtn1', active: 'active-yt' },
+        tab2: { panel: 'tab2Container', btn: 'tabBtn2', active: 'active-padder' },
+        tab3: { panel: 'tab3Container', btn: 'tabBtn3', active: 'active-thumb' },
+      };
 
-      if (tabId === 'tab1') {
-        tab1.style.display = 'flex';
-        tab2.classList.add('hidden');
-        tab2.classList.remove('flex');
+      Object.entries(tabs).forEach(([id, t]) => {
+        const panel = document.getElementById(t.panel);
+        const btn = document.getElementById(t.btn);
+        const isActive = id === tabId;
 
-        btn1.classList.add('active-yt');
-        btn1.setAttribute('aria-selected', 'true');
-        btn2.classList.remove('active-padder');
-        btn2.setAttribute('aria-selected', 'false');
-      } else {
-        tab1.style.display = 'none';
-        tab2.classList.remove('hidden');
-        tab2.classList.add('flex');
+        // Tab 1 is shown via inline style; Tabs 2 and 3 via the "hidden" class
+        if (id === 'tab1') {
+          panel.style.display = isActive ? 'flex' : 'none';
+        } else {
+          panel.classList.toggle('hidden', !isActive);
+          if (id === 'tab2') panel.classList.toggle('flex', isActive);
+        }
 
-        btn2.classList.add('active-padder');
-        btn2.setAttribute('aria-selected', 'true');
-        btn1.classList.remove('active-yt');
-        btn1.setAttribute('aria-selected', 'false');
-      }
+        btn.classList.toggle(t.active, isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
     }
   </script>
 
@@ -1709,7 +1998,11 @@
       document.getElementById('descErrorMessage').style.display = 'none';
       document.getElementById('errorMessage').style.display = 'none';
 
-      showToastMsg("Form reset");
+      // Also clear PinFrame Padder (Tab 2) and Thumbnails (Tab 3)
+      window.resetPinFrameData();
+      window.resetThumbnailData();
+
+      showToastMsg("All forms reset");
     }
 
     const API_KEY = "AIzaSyDs-o3KOi5UiOtxINGyPqp_3LAngkJLcW0";
@@ -1936,6 +2229,9 @@
       // DOM references
       const $ = (id) => document.getElementById(id);
       const fileInput = $('fileInput');
+      const urlInput = $('pfUrlInput');
+      const urlLoadBtn = $('pfUrlLoadBtn');
+      const urlStatus = $('pfUrlStatus');
       const chooseImageBtn = $('chooseImageBtn');
       const dropZone = $('pfDropZone');
       const emptyState = $('emptyState');
@@ -1948,7 +2244,6 @@
       const mainDownloadBtn = $('pfMainDownloadBtn');
       const downloadBtnText = $('pfDownloadBtnText');
       const headerResetBtn = $('pfHeaderResetBtn');
-      const panelResetBtn = $('pfPanelResetBtn');
       const fitHelpText = $('pfFitHelpText');
       const insetSlider = $('pfInsetSlider');
       const insetValueLabel = $('pfInsetValueLabel');
@@ -1983,28 +2278,40 @@
         fileInput.value = ''; // allows choosing the same file again
       });
 
+      // Newest request wins, so a slow load can't overwrite a later choice
+      let loadId = 0;
+
+      function showImage(img, name) {
+        state.image = img;
+        state.fileName = name || 'pinterest-pin';
+
+        emptyState.classList.add('hidden');
+        previewWrapper.classList.remove('hidden');
+        previewWrapper.classList.add('flex');
+        newUploadBtn.classList.remove('hidden');
+        newUploadBtn.classList.add('inline-flex');
+        headerDownloadBtn.disabled = false;
+        mainDownloadBtn.disabled = false;
+        downloadBtnText.textContent = 'Download Pin';
+
+        renderCanvas();
+      }
+
       function handleImageFile(file) {
         if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
           toast('Please choose a PNG, JPG or WEBP image');
           return;
         }
+        const id = ++loadId;
+        setUrlBusy(false);
+        setUrlStatus('');
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
           URL.revokeObjectURL(url);
-          state.image = img;
-          state.fileName = file.name.replace(/\.[^.]+$/, '') || 'pinterest-pin';
-
-          emptyState.classList.add('hidden');
-          previewWrapper.classList.remove('hidden');
-          previewWrapper.classList.add('flex');
-          newUploadBtn.classList.remove('hidden');
-          newUploadBtn.classList.add('inline-flex');
-          headerDownloadBtn.disabled = false;
-          mainDownloadBtn.disabled = false;
-          downloadBtnText.textContent = 'Download Pin';
-
-          renderCanvas();
+          if (id !== loadId) return;
+          urlInput.value = '';
+          showImage(img, file.name.replace(/\.[^.]+$/, ''));
         };
         img.onerror = () => {
           URL.revokeObjectURL(url);
@@ -2012,6 +2319,120 @@
         };
         img.src = url;
       }
+
+      // ---------- Load from URL ----------
+      function setUrlStatus(msg, isError) {
+        urlStatus.textContent = msg;
+        urlStatus.classList.toggle('hidden', !msg);
+        urlStatus.classList.toggle('text-pinterest', !!isError);
+        urlStatus.classList.toggle('text-slate-500', !isError);
+      }
+
+      function setUrlBusy(busy) {
+        urlLoadBtn.disabled = busy;
+        urlLoadBtn.textContent = busy ? 'Loading…' : 'Load';
+      }
+
+      // CORS mode is required, otherwise the canvas can't be downloaded
+      function loadRemoteImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const fail = () => {
+            clearTimeout(timer);
+            img.onload = img.onerror = null;
+            reject(new Error('load failed'));
+          };
+          const timer = setTimeout(() => { fail(); img.src = ''; }, 15000);
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            clearTimeout(timer);
+            if (img.naturalWidth && img.naturalHeight) resolve(img);
+            else fail();
+          };
+          img.onerror = fail;
+          img.src = src;
+        });
+      }
+
+      function nameFromUrl(url) {
+        if (url.protocol === 'data:') return '';
+        let last = url.pathname.split('/').filter(Boolean).pop() || '';
+        try { last = decodeURIComponent(last); } catch (e) { /* keep as is */ }
+        return last.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80);
+      }
+
+      async function loadFromUrl() {
+        const raw = urlInput.value.trim();
+        const id = ++loadId;
+        setUrlBusy(false);
+
+        // blob: links only work inside the page that created them
+        if (/^blob:/i.test(raw)) {
+          setUrlStatus('A "blob:" link only works inside the page that made it. Go back to that image, choose "Copy image" (not the address), then press Ctrl+V (⌘V on Mac) here.', true);
+          return;
+        }
+
+        let url = null;
+        try { url = new URL(raw.startsWith('//') ? 'https:' + raw : raw); } catch (e) { /* invalid */ }
+        const isWeb = url && (url.protocol === 'http:' || url.protocol === 'https:');
+        const isData = url && /^data:image\//i.test(url.href);
+        if (!isWeb && !isData) {
+          setUrlStatus('That is not an image link. Paste an image address, or use "Copy image" and press Ctrl+V (⌘V on Mac).', true);
+          return;
+        }
+
+        setUrlBusy(true);
+        setUrlStatus('Loading image…');
+
+        let img = null;
+        try {
+          img = await loadRemoteImage(url.href);
+        } catch (e) {
+          // Many sites block direct access; retry through the wsrv.nl image proxy
+          if (isWeb && id === loadId) {
+            try {
+              img = await loadRemoteImage('https://wsrv.nl/?url=' + encodeURIComponent(url.href));
+            } catch (e2) { /* reported below */ }
+          }
+        }
+        if (id !== loadId) return;
+        setUrlBusy(false);
+
+        if (!img) {
+          setUrlStatus('Could not load that image. Check that you copied the image address (not the page link). If it is private or blocked, save it and upload the file instead.', true);
+          return;
+        }
+        showImage(img, nameFromUrl(url));
+        setUrlStatus('Image loaded.');
+      }
+
+      urlLoadBtn.addEventListener('click', loadFromUrl);
+      urlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          loadFromUrl();
+        }
+      });
+      // Load as soon as a link is pasted (wait a tick so the value is filled in)
+      urlInput.addEventListener('paste', (e) => {
+        if (!clipboardImage(e)) setTimeout(loadFromUrl, 0);
+      });
+
+      // ---------- Paste a copied image ("Copy image") anywhere on this tab ----------
+      function clipboardImage(e) {
+        const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+        const item = items.find((i) => i.kind === 'file' && i.type.startsWith('image/'));
+        return item ? item.getAsFile() : null;
+      }
+
+      document.addEventListener('paste', (e) => {
+        if ($('tab2Container').classList.contains('hidden')) return;
+        const file = clipboardImage(e);
+        if (!file) return;
+        e.preventDefault();
+        handleImageFile(file);
+      });
+      urlInput.addEventListener('focus', () => urlInput.select());
 
       // ---------- Drag & drop ----------
       let dragDepth = 0;
@@ -2189,9 +2610,13 @@
       });
 
       // ---------- Reset ----------
-      function resetPinFrame() {
+      function resetPinFrame(silent) {
         Object.assign(state, DEFAULTS, { image: null, fileName: 'pinterest-pin' });
         fileInput.value = '';
+        loadId++; // cancel any pending load
+        urlInput.value = '';
+        setUrlBusy(false);
+        setUrlStatus('');
         ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
 
         previewWrapper.classList.add('hidden');
@@ -2214,13 +2639,300 @@
         renderCanvas();
         badgePaddingInfo.textContent = 'Top & Bottom Padded';
 
-        toast('PinFrame reset to defaults');
+        // The click event is also passed in, so only an explicit true is silent
+        if (silent !== true) toast('PinFrame reset to defaults');
       }
 
       headerDownloadBtn.addEventListener('click', downloadPaddedImage);
       mainDownloadBtn.addEventListener('click', downloadPaddedImage);
       headerResetBtn.addEventListener('click', resetPinFrame);
-      panelResetBtn.addEventListener('click', resetPinFrame);
+      window.resetPinFrameData = () => resetPinFrame(true); // used by the Tab 1 reset icon
+    })();
+  </script>
+  <!-- =====================================================================
+       SCRIPT FOR TAB 3: Thumbnail Extractor (Scoped IIFE)
+       ===================================================================== -->
+  <script>
+    (function () {
+      const THUMBNAIL_VARIANTS = [
+        { file: "maxresdefault.jpg", name: "Maximum Resolution", expected: "1280×720" },
+        { file: "sddefault.jpg", name: "Standard Definition", expected: "640×480" },
+        { file: "hqdefault.jpg", name: "High Quality", expected: "480×360" },
+        { file: "mqdefault.jpg", name: "Medium Quality", expected: "320×180" },
+        { file: "default.jpg", name: "Default", expected: "120×90" },
+        { file: "hq1.jpg", name: "Auto Frame #1", expected: "480×360" },
+        { file: "hq2.jpg", name: "Auto Frame #2", expected: "480×360" },
+        { file: "hq3.jpg", name: "Auto Frame #3", expected: "480×360" }
+      ];
+
+      const activeBlobUrls = [];
+
+      function clearResults() {
+        document.getElementById("yt3-results").innerHTML = "";
+        while (activeBlobUrls.length > 0) {
+          URL.revokeObjectURL(activeBlobUrls.pop());
+        }
+      }
+
+      function extractVideoId(input) {
+        const trimmed = input.trim();
+        if (!trimmed) return null;
+
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+          return trimmed;
+        }
+
+        try {
+          const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+          const url = new URL(normalized);
+          const host = url.hostname.replace(/^www\./, "").toLowerCase();
+
+          if (host === "youtu.be") {
+            const id = url.pathname.split("/").filter(Boolean)[0];
+            return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+          }
+
+          if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+            const vParam = url.searchParams.get("v");
+            if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) {
+              return vParam;
+            }
+
+            const parts = url.pathname.split("/").filter(Boolean);
+            const prefixes = ["embed", "shorts", "live", "v", "e"];
+            if (parts.length >= 2 && prefixes.includes(parts[0]) && /^[a-zA-Z0-9_-]{11}$/.test(parts[1])) {
+              return parts[1];
+            }
+          }
+        } catch {
+          return null;
+        }
+
+        return null;
+      }
+
+      function canvasToBlob(canvas, type = "image/jpeg", quality = 0.95) {
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), type, quality);
+        });
+      }
+
+      async function trimBlackBorders(img) {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) return null;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        let data;
+        try {
+          ctx.drawImage(img, 0, 0);
+          data = ctx.getImageData(0, 0, w, h).data;
+        } catch {
+          return null;
+        }
+
+        const threshold = 14;
+
+        const isRowBlack = (y) => {
+          const rowStart = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            const idx = rowStart + x * 4;
+            if (data[idx] > threshold || data[idx + 1] > threshold || data[idx + 2] > threshold) {
+              return false;
+            }
+          }
+          return true;
+        };
+
+        const isColBlack = (x, top, bottom) => {
+          for (let y = top; y <= bottom; y++) {
+            const idx = (y * w + x) * 4;
+            if (data[idx] > threshold || data[idx + 1] > threshold || data[idx + 2] > threshold) {
+              return false;
+            }
+          }
+          return true;
+        };
+
+        let top = 0;
+        while (top < h - 1 && isRowBlack(top)) top++;
+
+        let bottom = h - 1;
+        while (bottom > top && isRowBlack(bottom)) bottom--;
+
+        let left = 0;
+        while (left < w - 1 && isColBlack(left, top, bottom)) left++;
+
+        let right = w - 1;
+        while (right > left && isColBlack(right, top, bottom)) right--;
+
+        const cropW = right - left + 1;
+        const cropH = bottom - top + 1;
+
+        if (cropW <= 0 || cropH <= 0 || (cropW === w && cropH === h)) {
+          return { blob: null, width: w, height: h, trimmed: false };
+        }
+
+        const out = document.createElement("canvas");
+        out.width = cropW;
+        out.height = cropH;
+        out.getContext("2d").drawImage(canvas, left, top, cropW, cropH, 0, 0, cropW, cropH);
+
+        const blob = await canvasToBlob(out, "image/jpeg", 0.95);
+        return {
+          blob,
+          width: cropW,
+          height: cropH,
+          trimmed: Boolean(blob)
+        };
+      }
+
+      function createCard(videoId, variant) {
+        const src = `https://i.ytimg.com/vi/${videoId}/${variant.file}`;
+
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const wrap = document.createElement("div");
+        wrap.className = "thumb-wrap";
+
+        const img = document.createElement("img");
+        img.alt = `${variant.name} thumbnail for ${videoId}`;
+        img.loading = "lazy";
+        img.crossOrigin = "anonymous";
+        img.src = src;
+
+        const fallback = document.createElement("div");
+        fallback.className = "fallback-msg";
+        fallback.textContent = "This resolution is not available for this video.";
+
+        wrap.append(img, fallback);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const label = document.createElement("span");
+        label.className = "label";
+        label.textContent = variant.name;
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "Loading…";
+
+        top.append(label, badge);
+
+        const res = document.createElement("div");
+        res.className = "res";
+        res.textContent = `Expected: ${variant.expected}`;
+
+        const urlText = document.createElement("div");
+        urlText.className = "url-preview";
+        urlText.textContent = src;
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const openLink = document.createElement("a");
+        openLink.href = src;
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        openLink.textContent = "Open Full Size";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "secondary";
+        copyBtn.textContent = "Copy URL";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(src);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => (copyBtn.textContent = "Copy URL"), 1400);
+          } catch {
+            copyBtn.textContent = "Select URL below";
+          }
+        });
+
+        actions.append(openLink, copyBtn);
+        body.append(top, res, urlText, actions);
+        card.append(wrap, body);
+
+        let processed = false;
+        img.addEventListener("load", async () => {
+          if (processed) return;
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          const isPlaceholder = variant.file === "maxresdefault.jpg" && w === 120 && h === 90;
+
+          if (isPlaceholder) {
+            wrap.classList.add("unavailable");
+            badge.className = "badge missing";
+            badge.textContent = "No HD (120×90 placeholder)";
+            res.textContent = `Actual: ${w}×${h} (unavailable)`;
+            return;
+          }
+
+          const trimResult = await trimBlackBorders(img);
+          if (trimResult && trimResult.trimmed && trimResult.blob) {
+            processed = true;
+            const blobUrl = URL.createObjectURL(trimResult.blob);
+            activeBlobUrls.push(blobUrl);
+            img.src = blobUrl;
+            openLink.href = blobUrl;
+            badge.textContent = "Available · Trimmed";
+            res.textContent = `Trimmed: ${trimResult.width}×${trimResult.height} (raw ${w}×${h})`;
+          } else {
+            badge.textContent = "Available";
+            res.textContent = `Actual: ${w}×${h}`;
+          }
+        });
+
+        img.addEventListener("error", () => {
+          if (img.crossOrigin === "anonymous") {
+            img.crossOrigin = null;
+            img.src = src;
+            return;
+          }
+          wrap.classList.add("unavailable");
+          badge.className = "badge missing";
+          badge.textContent = "Unavailable";
+        });
+
+        return card;
+      }
+
+      const form = document.getElementById("yt3-form");
+      const input = document.getElementById("yt3-input");
+      const status = document.getElementById("yt3-status");
+      const results = document.getElementById("yt3-results");
+
+      window.resetThumbnailData = () => {
+        form.reset();
+        status.textContent = "";
+        clearResults();
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearResults();
+
+        const videoId = extractVideoId(input.value);
+        if (!videoId) {
+          status.innerHTML = '<span class="err">Could not recognize a valid YouTube URL or 11-character video ID.</span>';
+          return;
+        }
+
+        status.textContent = `Video ID: ${videoId} — checking and trimming thumbnails…`;
+        THUMBNAIL_VARIANTS.forEach((variant) => {
+          results.appendChild(createCard(videoId, variant));
+        });
+      });
     })();
   </script>
 </body>
