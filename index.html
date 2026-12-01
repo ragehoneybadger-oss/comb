@@ -789,6 +789,11 @@
       font-weight: 500;
     }
 
+    #tab3Container button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     #tab3Container button.secondary:hover {
       background: #e2e8f0;
     }
@@ -2800,13 +2805,38 @@
         openLink.rel = "noopener noreferrer";
         openLink.textContent = "Open Full Size";
 
+        let copyUrl = src; // switched to a cropped link once the image size is known
+
+        const copyImgBtn = document.createElement("button");
+        copyImgBtn.type = "button";
+        copyImgBtn.className = "secondary";
+        copyImgBtn.textContent = "Copy Image";
+        copyImgBtn.disabled = true;
+        copyImgBtn.addEventListener("click", async () => {
+          try {
+            // The PNG is passed as a promise so Safari keeps the click permission
+            const png = loadCorsImage(img.src).then((source) => {
+              const canvas = document.createElement("canvas");
+              canvas.width = source.naturalWidth;
+              canvas.height = source.naturalHeight;
+              canvas.getContext("2d").drawImage(source, 0, 0);
+              return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+            });
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+            copyImgBtn.textContent = "Copied!";
+          } catch {
+            copyImgBtn.textContent = "Right-click image to copy";
+          }
+          setTimeout(() => (copyImgBtn.textContent = "Copy Image"), 2000);
+        });
+
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "secondary";
         copyBtn.textContent = "Copy URL";
         copyBtn.addEventListener("click", async () => {
           try {
-            await navigator.clipboard.writeText(src);
+            await navigator.clipboard.writeText(copyUrl);
             copyBtn.textContent = "Copied!";
             setTimeout(() => (copyBtn.textContent = "Copy URL"), 1400);
           } catch {
@@ -2814,7 +2844,7 @@
           }
         });
 
-        actions.append(openLink, copyBtn);
+        actions.append(openLink, copyImgBtn, copyBtn);
         body.append(top, res, urlText, actions);
         card.append(wrap, body);
 
@@ -2834,23 +2864,41 @@
           badge.textContent = "Available";
           res.textContent = `Actual: ${w}×${h}`;
 
-          // Only images taller than 16:9 have bars to remove from the full-size copy
+          // Only images taller than 16:9 have bars to remove
           const cropH = Math.round((w * 9) / 16);
-          if (h <= cropH + 1) return;
+          if (h <= cropH + 1) {
+            copyImgBtn.disabled = false;
+            return;
+          }
 
-          openLink.removeAttribute("href");
+          // A raw YouTube link always has the bars, so share a link that crops them
+          const croppedUrl = `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${w}&h=${cropH}&fit=cover&output=jpg`;
+          copyUrl = croppedUrl;
+          urlText.textContent = croppedUrl;
+          openLink.href = croppedUrl;
           openLink.textContent = "Cropping…";
-          cropTo16x9(src).then((blob) => {
+
+          cropTo16x9(src).then(async (blob) => {
             if (!card.isConnected) return; // results were cleared meanwhile
             openLink.textContent = "Open Full Size";
-            if (!blob) {
-              openLink.href = src;
-              res.textContent = `Preview cropped · full-size link still has bars (${w}×${h})`;
-              return;
+
+            // Replace the image itself (not just its display) so right-click copy is cropped too
+            let finalSrc = croppedUrl;
+            if (blob) {
+              finalSrc = URL.createObjectURL(blob);
+              activeBlobUrls.push(finalSrc);
+              openLink.href = finalSrc;
+            } else {
+              try {
+                await loadCorsImage(croppedUrl);
+              } catch {
+                res.textContent = `Couldn't crop · copied image may still have bars (${w}×${h})`;
+                copyImgBtn.disabled = true;
+                return;
+              }
             }
-            const blobUrl = URL.createObjectURL(blob);
-            activeBlobUrls.push(blobUrl);
-            openLink.href = blobUrl;
+            img.src = finalSrc;
+            copyImgBtn.disabled = false;
             res.textContent = `Cropped: ${w}×${cropH} (original ${w}×${h})`;
           });
         }, { once: true });
