@@ -789,11 +789,6 @@
       font-weight: 500;
     }
 
-    #tab3Container button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
     #tab3Container button.secondary:hover {
       background: #e2e8f0;
     }
@@ -835,11 +830,9 @@
       overflow: hidden;
     }
 
-    /* A centred 16:9 window hides the bars built into YouTube's 4:3 images */
     #tab3Container .thumb-wrap img {
       width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
+      height: auto;
       display: block;
     }
 
@@ -1526,7 +1519,7 @@
   <div id="tab3Container" role="tabpanel" aria-labelledby="tabBtn3" class="hidden">
   <div class="yt3-wrap">
     <h1>YouTube Thumbnail Extractor</h1>
-    <p class="subtitle">Paste any YouTube URL or video ID to inspect and grab thumbnails with the top and bottom black bars cropped off.</p>
+    <p class="subtitle">Paste any YouTube URL or video ID to inspect and grab thumbnails with baked-in black padding trimmed.</p>
 
     <form id="yt3-form" class="input-card">
       <input
@@ -2357,7 +2350,7 @@
             else fail();
           };
           img.onerror = fail;
-        img.src = src;
+          img.src = src;
         });
       }
 
@@ -2662,14 +2655,14 @@
   <script>
     (function () {
       const THUMBNAIL_VARIANTS = [
+        { file: "maxresdefault.jpg", name: "Maximum Resolution", expected: "1280×720" },
         { file: "sddefault.jpg", name: "Standard Definition", expected: "640×480" },
         { file: "hqdefault.jpg", name: "High Quality", expected: "480×360" },
-        { file: "sd1.jpg", name: "Auto Frame #1 (SD)", expected: "640×480" },
-        { file: "sd2.jpg", name: "Auto Frame #2 (SD)", expected: "640×480" },
-        { file: "sd3.jpg", name: "Auto Frame #3 (SD)", expected: "640×480" },
-        { file: "hq1.jpg", name: "Auto Frame #1 (HQ)", expected: "480×360" },
-        { file: "hq2.jpg", name: "Auto Frame #2 (HQ)", expected: "480×360" },
-        { file: "hq3.jpg", name: "Auto Frame #3 (HQ)", expected: "480×360" }
+        { file: "mqdefault.jpg", name: "Medium Quality", expected: "320×180" },
+        { file: "default.jpg", name: "Default", expected: "120×90" },
+        { file: "hq1.jpg", name: "Auto Frame #1", expected: "480×360" },
+        { file: "hq2.jpg", name: "Auto Frame #2", expected: "480×360" },
+        { file: "hq3.jpg", name: "Auto Frame #3", expected: "480×360" }
       ];
 
       const activeBlobUrls = [];
@@ -2679,40 +2672,6 @@
         while (activeBlobUrls.length > 0) {
           URL.revokeObjectURL(activeBlobUrls.pop());
         }
-      }
-
-      // CORS mode is required to export a cropped copy from the canvas
-      function loadCorsImage(url) {
-        return new Promise((resolve, reject) => {
-          const img = new Image();
-          const timer = setTimeout(() => reject(new Error("timeout")), 15000);
-          img.crossOrigin = "anonymous";
-          img.onload = () => { clearTimeout(timer); resolve(img); };
-          img.onerror = () => { clearTimeout(timer); reject(new Error("load failed")); };
-          img.src = url;
-        });
-      }
-
-      // Returns a Blob of the centred 16:9 area, or null if the image can't be read
-      async function cropTo16x9(src) {
-        // Direct first, then the wsrv.nl image proxy (also used by Tab 2)
-        for (const url of [src, "https://wsrv.nl/?url=" + encodeURIComponent(src)]) {
-          try {
-            const img = await loadCorsImage(url);
-            const w = img.naturalWidth;
-            const h = img.naturalHeight;
-            const cropH = Math.min(h, Math.round((w * 9) / 16));
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = cropH;
-            canvas.getContext("2d").drawImage(img, 0, Math.round((h - cropH) / 2), w, cropH, 0, 0, w, cropH);
-            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.95));
-            if (blob) return blob;
-          } catch {
-            // try the next source
-          }
-        }
-        return null;
       }
 
       function extractVideoId(input) {
@@ -2752,6 +2711,86 @@
         return null;
       }
 
+      function canvasToBlob(canvas, type = "image/jpeg", quality = 0.95) {
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), type, quality);
+        });
+      }
+
+      async function trimBlackBorders(img) {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) return null;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        let data;
+        try {
+          ctx.drawImage(img, 0, 0);
+          data = ctx.getImageData(0, 0, w, h).data;
+        } catch {
+          return null;
+        }
+
+        const threshold = 14;
+
+        const isRowBlack = (y) => {
+          const rowStart = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            const idx = rowStart + x * 4;
+            if (data[idx] > threshold || data[idx + 1] > threshold || data[idx + 2] > threshold) {
+              return false;
+            }
+          }
+          return true;
+        };
+
+        const isColBlack = (x, top, bottom) => {
+          for (let y = top; y <= bottom; y++) {
+            const idx = (y * w + x) * 4;
+            if (data[idx] > threshold || data[idx + 1] > threshold || data[idx + 2] > threshold) {
+              return false;
+            }
+          }
+          return true;
+        };
+
+        let top = 0;
+        while (top < h - 1 && isRowBlack(top)) top++;
+
+        let bottom = h - 1;
+        while (bottom > top && isRowBlack(bottom)) bottom--;
+
+        let left = 0;
+        while (left < w - 1 && isColBlack(left, top, bottom)) left++;
+
+        let right = w - 1;
+        while (right > left && isColBlack(right, top, bottom)) right--;
+
+        const cropW = right - left + 1;
+        const cropH = bottom - top + 1;
+
+        if (cropW <= 0 || cropH <= 0 || (cropW === w && cropH === h)) {
+          return { blob: null, width: w, height: h, trimmed: false };
+        }
+
+        const out = document.createElement("canvas");
+        out.width = cropW;
+        out.height = cropH;
+        out.getContext("2d").drawImage(canvas, left, top, cropW, cropH, 0, 0, cropW, cropH);
+
+        const blob = await canvasToBlob(out, "image/jpeg", 0.95);
+        return {
+          blob,
+          width: cropW,
+          height: cropH,
+          trimmed: Boolean(blob)
+        };
+      }
+
       function createCard(videoId, variant) {
         const src = `https://i.ytimg.com/vi/${videoId}/${variant.file}`;
 
@@ -2764,6 +2803,7 @@
         const img = document.createElement("img");
         img.alt = `${variant.name} thumbnail for ${videoId}`;
         img.loading = "lazy";
+        img.crossOrigin = "anonymous";
         img.src = src;
 
         const fallback = document.createElement("div");
@@ -2805,38 +2845,13 @@
         openLink.rel = "noopener noreferrer";
         openLink.textContent = "Open Full Size";
 
-        let copyUrl = src; // switched to a cropped link once the image size is known
-
-        const copyImgBtn = document.createElement("button");
-        copyImgBtn.type = "button";
-        copyImgBtn.className = "secondary";
-        copyImgBtn.textContent = "Copy Image";
-        copyImgBtn.disabled = true;
-        copyImgBtn.addEventListener("click", async () => {
-          try {
-            // The PNG is passed as a promise so Safari keeps the click permission
-            const png = loadCorsImage(img.src).then((source) => {
-              const canvas = document.createElement("canvas");
-              canvas.width = source.naturalWidth;
-              canvas.height = source.naturalHeight;
-              canvas.getContext("2d").drawImage(source, 0, 0);
-              return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-            });
-            await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-            copyImgBtn.textContent = "Copied!";
-          } catch {
-            copyImgBtn.textContent = "Right-click image to copy";
-          }
-          setTimeout(() => (copyImgBtn.textContent = "Copy Image"), 2000);
-        });
-
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "secondary";
         copyBtn.textContent = "Copy URL";
         copyBtn.addEventListener("click", async () => {
           try {
-            await navigator.clipboard.writeText(copyUrl);
+            await navigator.clipboard.writeText(src);
             copyBtn.textContent = "Copied!";
             setTimeout(() => (copyBtn.textContent = "Copy URL"), 1400);
           } catch {
@@ -2844,66 +2859,46 @@
           }
         });
 
-        actions.append(openLink, copyImgBtn, copyBtn);
+        actions.append(openLink, copyBtn);
         body.append(top, res, urlText, actions);
         card.append(wrap, body);
 
-        img.addEventListener("load", () => {
+        let processed = false;
+        img.addEventListener("load", async () => {
+          if (processed) return;
           const w = img.naturalWidth;
           const h = img.naturalHeight;
-          const isPlaceholder = variant.expected !== "120×90" && w === 120 && h === 90;
+          const isPlaceholder = variant.file === "maxresdefault.jpg" && w === 120 && h === 90;
 
           if (isPlaceholder) {
             wrap.classList.add("unavailable");
             badge.className = "badge missing";
-            badge.textContent = "Not available (placeholder)";
+            badge.textContent = "No HD (120×90 placeholder)";
             res.textContent = `Actual: ${w}×${h} (unavailable)`;
             return;
           }
 
-          badge.textContent = "Available";
-          res.textContent = `Actual: ${w}×${h}`;
-
-          // Only images taller than 16:9 have bars to remove
-          const cropH = Math.round((w * 9) / 16);
-          if (h <= cropH + 1) {
-            copyImgBtn.disabled = false;
-            return;
+          const trimResult = await trimBlackBorders(img);
+          if (trimResult && trimResult.trimmed && trimResult.blob) {
+            processed = true;
+            const blobUrl = URL.createObjectURL(trimResult.blob);
+            activeBlobUrls.push(blobUrl);
+            img.src = blobUrl;
+            openLink.href = blobUrl;
+            badge.textContent = "Available · Trimmed";
+            res.textContent = `Trimmed: ${trimResult.width}×${trimResult.height} (raw ${w}×${h})`;
+          } else {
+            badge.textContent = "Available";
+            res.textContent = `Actual: ${w}×${h}`;
           }
-
-          // A raw YouTube link always has the bars, so share a link that crops them
-          const croppedUrl = `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${w}&h=${cropH}&fit=cover&output=jpg`;
-          copyUrl = croppedUrl;
-          urlText.textContent = croppedUrl;
-          openLink.href = croppedUrl;
-          openLink.textContent = "Cropping…";
-
-          cropTo16x9(src).then(async (blob) => {
-            if (!card.isConnected) return; // results were cleared meanwhile
-            openLink.textContent = "Open Full Size";
-
-            // Replace the image itself (not just its display) so right-click copy is cropped too
-            let finalSrc = croppedUrl;
-            if (blob) {
-              finalSrc = URL.createObjectURL(blob);
-              activeBlobUrls.push(finalSrc);
-              openLink.href = finalSrc;
-            } else {
-              try {
-                await loadCorsImage(croppedUrl);
-              } catch {
-                res.textContent = `Couldn't crop · copied image may still have bars (${w}×${h})`;
-                copyImgBtn.disabled = true;
-                return;
-              }
-            }
-            img.src = finalSrc;
-            copyImgBtn.disabled = false;
-            res.textContent = `Cropped: ${w}×${cropH} (original ${w}×${h})`;
-          });
-        }, { once: true });
+        });
 
         img.addEventListener("error", () => {
+          if (img.crossOrigin === "anonymous") {
+            img.crossOrigin = null;
+            img.src = src;
+            return;
+          }
           wrap.classList.add("unavailable");
           badge.className = "badge missing";
           badge.textContent = "Unavailable";
@@ -2933,7 +2928,7 @@
           return;
         }
 
-        status.textContent = `Video ID: ${videoId} — checking thumbnails…`;
+        status.textContent = `Video ID: ${videoId} — checking and trimming thumbnails…`;
         THUMBNAIL_VARIANTS.forEach((variant) => {
           results.appendChild(createCard(videoId, variant));
         });
