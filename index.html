@@ -1036,10 +1036,6 @@
             <span style="font-weight: 600; font-size: 14px;">Resolution Quality:</span>
             <div class="ratio-options">
               <label>
-                <input type="radio" name="resQuality" value="maxresdefault" onchange="generateThumbnail()" />
-                Max Resolution
-              </label>
-              <label>
                 <input type="radio" name="resQuality" value="hqdefault" checked onchange="generateThumbnail()" />
                 High Quality
               </label>
@@ -1711,10 +1707,7 @@
         const testImg = new Image();
         testImg.crossOrigin = "anonymous";
         testImg.onload = async function () {
-          if (chosenRes === 'maxresdefault' && this.width <= 120) {
-            const croppedDataUrl = await cropLetterboxImage(hqResUrl);
-            setThumbnailSources(croppedDataUrl, hqResUrl, true);
-          } else if (chosenRes === 'hqdefault') {
+          if (chosenRes === 'hqdefault') {
             const croppedDataUrl = await cropLetterboxImage(hqResUrl);
             setThumbnailSources(croppedDataUrl, hqResUrl, true);
           } else {
@@ -2657,12 +2650,9 @@
       const THUMBNAIL_VARIANTS = [
         { file: "sddefault.jpg", name: "Standard Definition", expected: "640×480" },
         { file: "hqdefault.jpg", name: "High Quality", expected: "480×360" },
-        { file: "sd1.jpg", name: "Auto Frame #1 (SD)", expected: "640×480" },
-        { file: "sd2.jpg", name: "Auto Frame #2 (SD)", expected: "640×480" },
-        { file: "sd3.jpg", name: "Auto Frame #3 (SD)", expected: "640×480" },
-        { file: "hq1.jpg", name: "Auto Frame #1 (HQ)", expected: "480×360" },
-        { file: "hq2.jpg", name: "Auto Frame #2 (HQ)", expected: "480×360" },
-        { file: "hq3.jpg", name: "Auto Frame #3 (HQ)", expected: "480×360" }
+        { file: "hq1.jpg", name: "Auto Frame #1", expected: "480×360" },
+        { file: "hq2.jpg", name: "Auto Frame #2", expected: "480×360" },
+        { file: "hq3.jpg", name: "Auto Frame #3", expected: "480×360" }
       ];
 
       const activeBlobUrls = [];
@@ -2868,15 +2858,6 @@
           if (processed) return;
           const w = img.naturalWidth;
           const h = img.naturalHeight;
-          const isPlaceholder = variant.expected !== "120×90" && w === 120 && h === 90;
-
-          if (isPlaceholder) {
-            wrap.classList.add("unavailable");
-            badge.className = "badge missing";
-            badge.textContent = "Not available (placeholder)";
-            res.textContent = `Actual: ${w}×${h} (unavailable)`;
-            return;
-          }
 
           const trimResult = await trimBlackBorders(img);
           if (trimResult && trimResult.trimmed && trimResult.blob) {
