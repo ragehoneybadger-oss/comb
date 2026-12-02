@@ -1009,10 +1009,10 @@
       <section class="card">
         <h2 class="sec-h2">YouTube Info Fetcher</h2>
 
-        <div class="input-group">
-          <input type="text" id="descYoutubeUrl" class="main-input" placeholder="Paste YouTube URL or Video ID" />
-          <button class="main-btn" onclick="processVideo()">Get Info</button>
-        </div>
+        <form class="input-group" onsubmit="event.preventDefault(); processVideo();">
+          <input type="text" id="descYoutubeUrl" class="main-input" placeholder="Paste YouTube URL or Video ID" onkeydown="if (event.key === 'Enter') { event.preventDefault(); processVideo(); }" />
+          <button type="submit" class="main-btn">Get Info</button>
+        </form>
 
         <div id="descErrorMessage" class="error">Invalid YouTube URL or Video ID. Please try again.</div>
 
@@ -2127,6 +2127,17 @@
         errorMessage.textContent = "An error occurred while fetching video details.";
         errorMessage.style.display = 'block';
       }
+    }
+
+    // Trigger Get Info when pressing Enter in the YouTube URL input
+    const descYoutubeUrlInput = document.getElementById('descYoutubeUrl');
+    if (descYoutubeUrlInput) {
+      descYoutubeUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          processVideo();
+        }
+      });
     }
 
     /* SCRIPT (Share to X) */
