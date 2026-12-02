@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube Info Fetcher, PinFrame Padder &amp; Thumbnails</title>
+  <title>YouTube Info Fetcher, PinFrame Padder & Thumbnails</title>
 
   <!-- Tailwind CSS via CDN (Disable Preflight so Tab 1 custom styles remain unaffected) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1199,7 +1199,7 @@
           </div>
           <div>
             <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">PinFrame</h1>
-            <p class="text-xs text-slate-500 mt-0.5">No-crop 1:1 &amp; 2:3 white padding tool</p>
+            <p class="text-xs text-slate-500 mt-0.5">No-crop 1:1 & 2:3 white padding tool</p>
           </div>
         </div>
 
@@ -1298,7 +1298,7 @@
               </div>
               <h2 class="text-lg font-bold text-slate-900">Upload an image to frame</h2>
               <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
-                Drag &amp; drop your photo here, or click to browse. We'll add clean white padding on the top &amp; bottom—zero cropping.
+                Drag & drop your photo here, or click to browse. We'll add clean white padding on the top & bottom—zero cropping.
               </p>
               <div class="mt-5">
                 <button
@@ -1325,7 +1325,7 @@
                 <span class="text-slate-300">•</span>
                 <span id="pfBadgeDimensions">1000 × 1000 px</span>
                 <span class="text-slate-300">•</span>
-                <span id="pfBadgePaddingInfo" class="text-slate-500">Top &amp; Bottom Padded</span>
+                <span id="pfBadgePaddingInfo" class="text-slate-500">Top & Bottom Padded</span>
               </div>
             </div>
 
@@ -1375,7 +1375,7 @@
                   <div class="pf-ratio-inner w-full h-4 bg-pinterest/20"></div>
                 </div>
                 <span class="text-sm font-bold text-slate-900">1 : 1 Square</span>
-                <span class="text-xs text-slate-500 mt-0.5">Carousel &amp; Grid</span>
+                <span class="text-xs text-slate-500 mt-0.5">Carousel & Grid</span>
               </button>
             </div>
           </div>
@@ -1383,7 +1383,7 @@
           <!-- 2. Framing & Padding Behavior -->
           <div class="border-t border-slate-100 pt-5">
             <div class="flex items-center justify-between mb-2.5">
-              <label class="text-sm font-semibold text-slate-900">2. Fit &amp; Padding Mode</label>
+              <label class="text-sm font-semibold text-slate-900">2. Fit & Padding Mode</label>
             </div>
             <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
               <button
@@ -1398,11 +1398,11 @@
                 data-fit="match-width"
                 class="pf-fit-btn py-2 px-3 rounded-xl border-0 text-xs font-semibold bg-transparent text-slate-600 hover:text-slate-900 transition cursor-pointer"
               >
-                Top &amp; Bottom Only
+                Top & Bottom Only
               </button>
             </div>
             <p id="pfFitHelpText" class="text-xs text-slate-500 mt-2 leading-relaxed">
-              Fits 100% of your image inside the target frame, adding white padding on top &amp; bottom (or sides if image is extra tall).
+              Fits 100% of your image inside the target frame, adding white padding on top & bottom (or sides if image is extra tall).
             </p>
           </div>
 
@@ -1547,7 +1547,7 @@
     <div class="crop-modal-content">
       <div class="crop-modal-header">
         <span>Crop Image</span>
-        <button onclick="closeCropModal()" style="background:none; border:none; font-size: 20px; cursor:pointer;">&times;</button>
+        <button onclick="closeCropModal()" style="background:none; border:none; font-size: 20px; cursor:pointer;">×</button>
       </div>
       <div class="crop-container">
         <img id="cropImage" src="" alt="Crop Target" />
@@ -2655,14 +2655,14 @@
   <script>
     (function () {
       const THUMBNAIL_VARIANTS = [
-        { file: "maxresdefault.jpg", name: "Maximum Resolution", expected: "1280×720" },
         { file: "sddefault.jpg", name: "Standard Definition", expected: "640×480" },
         { file: "hqdefault.jpg", name: "High Quality", expected: "480×360" },
-        { file: "mqdefault.jpg", name: "Medium Quality", expected: "320×180" },
-        { file: "default.jpg", name: "Default", expected: "120×90" },
-        { file: "hq1.jpg", name: "Auto Frame #1", expected: "480×360" },
-        { file: "hq2.jpg", name: "Auto Frame #2", expected: "480×360" },
-        { file: "hq3.jpg", name: "Auto Frame #3", expected: "480×360" }
+        { file: "sd1.jpg", name: "Auto Frame #1 (SD)", expected: "640×480" },
+        { file: "sd2.jpg", name: "Auto Frame #2 (SD)", expected: "640×480" },
+        { file: "sd3.jpg", name: "Auto Frame #3 (SD)", expected: "640×480" },
+        { file: "hq1.jpg", name: "Auto Frame #1 (HQ)", expected: "480×360" },
+        { file: "hq2.jpg", name: "Auto Frame #2 (HQ)", expected: "480×360" },
+        { file: "hq3.jpg", name: "Auto Frame #3 (HQ)", expected: "480×360" }
       ];
 
       const activeBlobUrls = [];
@@ -2868,12 +2868,12 @@
           if (processed) return;
           const w = img.naturalWidth;
           const h = img.naturalHeight;
-          const isPlaceholder = variant.file === "maxresdefault.jpg" && w === 120 && h === 90;
+          const isPlaceholder = variant.expected !== "120×90" && w === 120 && h === 90;
 
           if (isPlaceholder) {
             wrap.classList.add("unavailable");
             badge.className = "badge missing";
-            badge.textContent = "No HD (120×90 placeholder)";
+            badge.textContent = "Not available (placeholder)";
             res.textContent = `Actual: ${w}×${h} (unavailable)`;
             return;
           }
