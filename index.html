@@ -789,8 +789,13 @@
       font-weight: 500;
     }
 
-    #tab3Container button.secondary:hover {
+    #tab3Container button.secondary:hover:not(:disabled) {
       background: #e2e8f0;
+    }
+
+    #tab3Container button.secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     #tab3Container .status {
@@ -1472,7 +1477,7 @@
                 >
                   <option value="pinterest-1000">Pinterest HD (1000px wide)</option>
                   <option value="pinterest-2000">Ultra Crisp (2000px wide)</option>
-                  <option value="original">Match Original Width</option>
+                  <option value="original" selected>Match Original Width</option>
                 </select>
               </div>
               <div>
@@ -2225,7 +2230,7 @@
         fitMode: 'contain', // 'contain' or 'match-width'
         insetPercent: 0,
         padColor: '#FFFFFF',
-        resolutionMode: 'pinterest-1000',
+        resolutionMode: 'original',
         format: 'image/png',
       };
       const state = { image: null, fileName: 'pinterest-pin', ...DEFAULTS };
@@ -2507,6 +2512,19 @@
       }
 
       // ---------- Download ----------
+      function buildUniquePinFilename(ext) {
+        const cleanBase = (state.fileName || 'pinterest-pin')
+          .replace(/[\\/:*?"<>|]+/g, '-')
+          .replace(/\s+/g, '_')
+          .slice(0, 60) || 'pinterest-pin';
+        const ratioPart = state.aspectRatio.replace(':', 'x');
+        const stamp = typeof getFormattedTimestamp === 'function'
+          ? getFormattedTimestamp()
+          : new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const uid = Math.random().toString(36).slice(2, 6);
+        return `${cleanBase}_${ratioPart}_${stamp}_${uid}.${ext}`;
+      }
+
       function downloadPaddedImage() {
         if (!state.image) return;
         renderCanvas();
@@ -2519,7 +2537,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${state.fileName}_${state.aspectRatio.replace(':', 'x')}.${ext}`;
+          a.download = buildUniquePinFilename(ext);
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -2559,7 +2577,7 @@
         });
         fitHelpText.textContent = fit === 'match-width'
           ? 'Spans your image edge-to-edge horizontally and places padding only at the top & bottom (scales down only if too tall for the frame).'
-          : 'Fits 100% of your image inside the target frame, adding padding on top & bottom (or sides if image is extra tall).';
+          : 'Fits 100% of your image inside the target frame, adding white padding on top & bottom (or sides if image is extra tall).';
       }
 
       function updateActiveColorSwatch(hex) {
@@ -2647,6 +2665,9 @@
         if (silent !== true) toast('PinFrame reset to defaults');
       }
 
+      resolutionSelect.value = DEFAULTS.resolutionMode;
+      formatSelect.value = DEFAULTS.format;
+      renderCanvas();
       headerDownloadBtn.addEventListener('click', downloadPaddedImage);
       mainDownloadBtn.addEventListener('click', downloadPaddedImage);
       headerResetBtn.addEventListener('click', resetPinFrame);
@@ -2716,6 +2737,48 @@
         return new Promise((resolve) => {
           canvas.toBlob((blob) => resolve(blob), type, quality);
         });
+      }
+
+      async function imgElementToPngBlob(img) {
+        if (!img.complete || !img.naturalWidth || !img.naturalHeight) {
+          throw new Error("Image not loaded");
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const pngBlob = await canvasToBlob(canvas, "image/png", 1.0);
+        if (!pngBlob) {
+          throw new Error("Canvas export failed");
+        }
+        return pngBlob;
+      }
+
+      async function copyImageToClipboard(blob) {
+        if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+          throw new Error("Clipboard image copy unsupported");
+        }
+        const pngBlob = blob.type === "image/png"
+          ? blob
+          : await new Promise((resolve, reject) => {
+              const url = URL.createObjectURL(blob);
+              const tmp = new Image();
+              tmp.onload = async () => {
+                URL.revokeObjectURL(url);
+                try {
+                  resolve(await imgElementToPngBlob(tmp));
+                } catch (err) {
+                  reject(err);
+                }
+              };
+              tmp.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error("Blob decode failed"));
+              };
+              tmp.src = url;
+            });
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
       }
 
       async function trimBlackBorders(img) {
@@ -2794,6 +2857,7 @@
 
       function createCard(videoId, variant) {
         const src = `https://i.ytimg.com/vi/${videoId}/${variant.file}`;
+        let trimmedBlob = null;
 
         const card = document.createElement("article");
         card.className = "card";
@@ -2846,6 +2910,29 @@
         openLink.rel = "noopener noreferrer";
         openLink.textContent = "Open Full Size";
 
+        const copyImageBtn = document.createElement("button");
+        copyImageBtn.type = "button";
+        copyImageBtn.className = "secondary";
+        copyImageBtn.textContent = "Copy Image";
+        copyImageBtn.disabled = true;
+        copyImageBtn.addEventListener("click", async () => {
+          try {
+            if (trimmedBlob) {
+              await copyImageToClipboard(trimmedBlob);
+            } else {
+              const pngBlob = await imgElementToPngBlob(img);
+              await copyImageToClipboard(pngBlob);
+            }
+            copyImageBtn.textContent = "Copied Image!";
+            if (typeof showSharedToast === "function") showSharedToast("Image copied to clipboard", false);
+            setTimeout(() => (copyImageBtn.textContent = "Copy Image"), 1400);
+          } catch {
+            copyImageBtn.textContent = "Copy Unavailable";
+            if (typeof showSharedToast === "function") showSharedToast("Could not copy image", false);
+            setTimeout(() => (copyImageBtn.textContent = "Copy Image"), 1600);
+          }
+        });
+
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "secondary";
@@ -2860,7 +2947,7 @@
           }
         });
 
-        actions.append(openLink, copyBtn);
+        actions.append(openLink, copyImageBtn, copyBtn);
         body.append(top, res, urlText, actions);
         card.append(wrap, body);
 
@@ -2873,6 +2960,7 @@
           const trimResult = await trimBlackBorders(img);
           if (trimResult && trimResult.trimmed && trimResult.blob) {
             processed = true;
+            trimmedBlob = trimResult.blob;
             const blobUrl = URL.createObjectURL(trimResult.blob);
             activeBlobUrls.push(blobUrl);
             img.src = blobUrl;
@@ -2883,6 +2971,7 @@
             badge.textContent = "Available";
             res.textContent = `Actual: ${w}×${h}`;
           }
+          copyImageBtn.disabled = false;
         });
 
         img.addEventListener("error", () => {
@@ -2894,6 +2983,7 @@
           wrap.classList.add("unavailable");
           badge.className = "badge missing";
           badge.textContent = "Unavailable";
+          copyImageBtn.disabled = true;
         });
 
         return card;
